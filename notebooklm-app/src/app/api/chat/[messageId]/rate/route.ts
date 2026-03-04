@@ -6,18 +6,19 @@ import Message from '@/models/Message'
 import Feedback from '@/models/Feedback'
 import { DocChunk } from '@/models/Document'
 
-export async function POST(req: Request, { params }: { params: { messageId: string } }) {
+export async function POST(req: Request, { params }: { params: Promise<{ messageId: string }> }) {
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
+    const { messageId } = await params
     const { rating, comment } = await req.json()
     if (!rating || rating < 1 || rating > 5) {
       return NextResponse.json({ error: 'rating must be 1-5' }, { status: 400 })
     }
 
     await connectDB()
-    const message = await Message.findById(params.messageId)
+    const message = await Message.findById(messageId)
     if (!message) return NextResponse.json({ error: 'Message not found' }, { status: 404 })
 
     await Feedback.create({

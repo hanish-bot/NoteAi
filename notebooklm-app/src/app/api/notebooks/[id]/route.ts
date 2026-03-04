@@ -4,22 +4,24 @@ import { authOptions } from '@/lib/auth'
 import { connectDB } from '@/lib/mongodb'
 import Notebook from '@/models/Notebook'
 
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions)
   if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const { id } = await params
   await connectDB()
-  const notebook = await Notebook.findById(params.id).populate('documents')
+  const notebook = await Notebook.findById(id).populate('documents')
   if (!notebook) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   return NextResponse.json({ notebook })
 }
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions)
   if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const { id } = await params
   const updates = await req.json()
   await connectDB()
   const notebook = await Notebook.findOneAndUpdate(
-    { _id: params.id, ownerId: (session.user as any).id },
+    { _id: id, ownerId: (session.user as any).id },
     updates,
     { new: true }
   )
@@ -27,10 +29,11 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   return NextResponse.json({ notebook })
 }
 
-export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions)
   if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const { id } = await params
   await connectDB()
-  await Notebook.findOneAndDelete({ _id: params.id, ownerId: (session.user as any).id })
+  await Notebook.findOneAndDelete({ _id: id, ownerId: (session.user as any).id })
   return NextResponse.json({ success: true })
 }

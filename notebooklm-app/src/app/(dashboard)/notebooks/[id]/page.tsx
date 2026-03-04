@@ -5,10 +5,11 @@ import Notebook from '@/models/Notebook'
 import { notFound } from 'next/navigation'
 import { NotebookChat } from '@/components/NotebookChat'
 
-export default async function NotebookPage({ params }: { params: { id: string } }) {
+export default async function NotebookPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions)
+  const { id } = await params
   await connectDB()
-  const notebook = await Notebook.findById(params.id).populate('documents').lean()
+  const notebook = await Notebook.findById(id).populate('documents').lean()
   if (!notebook) notFound()
 
   return <NotebookChat notebook={notebook as any} userId={(session!.user as any).id} />

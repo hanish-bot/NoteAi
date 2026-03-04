@@ -37,24 +37,25 @@ C) [Option]
 D) [Option]
 ✓ Correct: [Letter]`,
 
-  'summary': `Write a clear, easy-to-understand summary of these notes. 
+  'summary': `Write a clear, easy-to-understand summary of these notes.
 - Use simple language a student can quickly read before an exam
 - Organize by topic with short paragraphs
 - Highlight the 5 most important points at the end`,
 }
 
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
+    const { id } = await params
     const { type }: { type: GenerationType } = await req.json()
     if (!type || !PROMPTS[type]) {
       return NextResponse.json({ error: 'Invalid type. Use: study-guide, faq, flashcards, quiz, summary' }, { status: 400 })
     }
 
     await connectDB()
-    const notebook = await Notebook.findById(params.id)
+    const notebook = await Notebook.findById(id)
     if (!notebook) return NextResponse.json({ error: 'Notebook not found' }, { status: 404 })
 
     // Use a generic embedding to retrieve broad content from the notebook
@@ -80,7 +81,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     })
 
     const content = response.content[0].type === 'text' ? response.content[0].text : ''
-    return NextResponse.json({ content, type, notebookId: params.id })
+    return NextResponse.json({ content, type, notebookId: id })
   } catch (error) {
     console.error('Generate error:', error)
     return NextResponse.json({ error: 'Generation failed' }, { status: 500 })
