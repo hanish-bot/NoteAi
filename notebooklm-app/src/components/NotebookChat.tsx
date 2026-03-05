@@ -306,27 +306,29 @@ export function NotebookChat({
   const hasActiveFilters = semesterFilter || subjectFilter
 
   return (
-    <div className="flex h-screen">
+    <div className="flex h-screen" style={{ backgroundColor: '#0F0F23' }}>
       {/* Left panel */}
-      <div className="flex-1 flex flex-col border-r border-gray-200 min-w-0">
+      <div className="flex-1 flex flex-col min-w-0" style={{ borderRight: '1px solid rgba(99,102,241,0.15)' }}>
         {/* Header */}
-        <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between bg-white flex-shrink-0">
+        <div className="px-6 py-4 flex items-center justify-between flex-shrink-0" style={{ backgroundColor: '#0F0F23', borderBottom: '1px solid rgba(99,102,241,0.2)' }}>
           <div className="min-w-0">
-            <h1 className="font-semibold text-gray-900 text-base truncate">{notebook.name}</h1>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <h1 className="font-semibold text-white text-base truncate">{notebook.name}</h1>
+            <p className="text-xs mt-0.5" style={{ color: '#94A3B8' }}>
               {notebook.semester ? `Semester ${notebook.semester}` : ''}
               {notebook.semester && notebook.subject ? ' \u2022 ' : ''}
               {notebook.subject ?? ''}
             </p>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0 ml-4">
-            <div className="flex bg-gray-100 rounded-lg p-1 text-xs">
+            <div className="flex rounded-lg p-1 text-xs" style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}>
               {(['chat', 'studio', 'docs'] as const).map(t => (
                 <button
                   key={t}
                   onClick={() => setActiveTab(t)}
-                  className={'px-3 py-1 rounded-md transition-colors ' +
-                    (activeTab === t ? 'bg-white shadow text-gray-900' : 'text-gray-500 hover:text-gray-700')}
+                  className="px-3 py-1 rounded-md transition-all duration-150"
+                  style={activeTab === t
+                    ? { background: 'linear-gradient(135deg, #6366F1, #8B5CF6)', color: 'white', boxShadow: '0 0 10px rgba(99,102,241,0.4)' }
+                    : { color: '#94A3B8' }}
                 >
                   {t === 'docs' ? 'Docs' : t.charAt(0).toUpperCase() + t.slice(1)}
                 </button>
@@ -335,11 +337,10 @@ export function NotebookChat({
             {activeTab === 'chat' && (
               <button
                 onClick={() => setShowFilters(p => !p)}
-                className={`flex items-center gap-1.5 text-xs border rounded-lg px-3 py-1.5 transition-colors ${
-                  hasActiveFilters
-                    ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
-                    : 'bg-white border-gray-300 text-gray-600 hover:bg-gray-50'
-                }`}
+                className="flex items-center gap-1.5 text-xs rounded-lg px-3 py-1.5 transition-all"
+                style={hasActiveFilters
+                  ? { background: 'rgba(99,102,241,0.25)', border: '1px solid rgba(99,102,241,0.5)', color: '#A5B4FC' }
+                  : { background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.1)', color: '#94A3B8' }}
                 title="Filter by semester / subject"
               >
                 <Filter size={12} />
@@ -348,7 +349,8 @@ export function NotebookChat({
             )}
             <input ref={fileRef} type="file" accept=".pdf,.txt,.docx,.pptx" className="hidden" onChange={uploadFile} />
             <button onClick={() => fileRef.current?.click()} disabled={uploading}
-              className="flex items-center gap-1.5 text-xs bg-white border border-gray-300 text-gray-600 rounded-lg px-3 py-1.5 hover:bg-gray-50 disabled:opacity-50 transition-colors">
+              className="flex items-center gap-1.5 text-xs rounded-lg px-3 py-1.5 disabled:opacity-50 transition-all"
+              style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.1)', color: '#94A3B8' }}>
               {uploading ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />}
               Upload
             </button>
@@ -356,29 +358,34 @@ export function NotebookChat({
         </div>
 
         {/* Feature Toolbar */}
-        <div className="flex items-center gap-2 flex-wrap px-6 py-2 bg-gray-50 border-b border-gray-100 flex-shrink-0">
-          <Link href={`/notebooks/${notebook._id}/ppt`} className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition-colors">
-            📊 Generate PPT
-          </Link>
-          <Link href={`/notebooks/${notebook._id}/mindmap`} className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition-colors">
-            🧠 Mind Map
-          </Link>
-          <Link href={`/notebooks/${notebook._id}/ocr`} className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition-colors">
-            ✍️ Scan Handwriting
-          </Link>
-          <Link href={`/notebooks/${notebook._id}/pyq`} className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition-colors">
-            📝 Solve PYQ
-          </Link>
+        <div className="flex items-center gap-2 flex-wrap px-6 py-2 flex-shrink-0" style={{ backgroundColor: '#0D0D1F', borderBottom: '1px solid rgba(99,102,241,0.12)' }}>
+          {[
+            { href: `/notebooks/${notebook._id}/ppt`, label: '📊 PPT', grad: 'linear-gradient(135deg, #3B82F6, #6366F1)' },
+            { href: `/notebooks/${notebook._id}/mindmap`, label: '🧠 Mind Map', grad: 'linear-gradient(135deg, #10B981, #059669)' },
+            { href: `/notebooks/${notebook._id}/ocr`, label: '✍️ Handwriting', grad: 'linear-gradient(135deg, #F59E0B, #EF4444)' },
+            { href: `/notebooks/${notebook._id}/pyq`, label: '📝 PYQ Solver', grad: 'linear-gradient(135deg, #EC4899, #8B5CF6)' },
+            { href: `/notebooks/${notebook._id}/video`, label: '🎬 Video', grad: 'linear-gradient(135deg, #8B5CF6, #6366F1)' },
+          ].map(({ href, label, grad }) => (
+            <Link
+              key={href}
+              href={href}
+              className="text-xs font-semibold text-white rounded-xl px-3 py-1.5 transition-all duration-150 hover:scale-105 hover:shadow-lg"
+              style={{ background: grad, boxShadow: '0 2px 8px rgba(0,0,0,0.3)' }}
+            >
+              {label}
+            </Link>
+          ))}
         </div>
 
         {/* Filter Bar */}
         {showFilters && activeTab === 'chat' && (
-          <div className="px-6 py-3 bg-indigo-50 border-b border-indigo-100 flex items-center gap-3 flex-shrink-0">
-            <span className="text-xs font-medium text-indigo-700">Filter RAG results:</span>
+          <div className="px-6 py-3 flex items-center gap-3 flex-shrink-0" style={{ backgroundColor: 'rgba(99,102,241,0.1)', borderBottom: '1px solid rgba(99,102,241,0.2)' }}>
+            <span className="text-xs font-medium" style={{ color: '#A5B4FC' }}>Filter RAG results:</span>
             <select
               value={semesterFilter}
               onChange={e => setSemesterFilter(e.target.value)}
-              className="text-xs border border-indigo-200 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 text-gray-700"
+              className="text-xs rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 text-white"
+              style={{ backgroundColor: '#1A1A35', border: '1px solid rgba(99,102,241,0.3)' }}
             >
               <option value="">All semesters</option>
               {[1,2,3,4,5,6,7,8].map(s => (
@@ -394,7 +401,7 @@ export function NotebookChat({
             {hasActiveFilters && (
               <button
                 onClick={() => { setSemesterFilter(''); setSubjectFilter('') }}
-                className="text-xs text-indigo-600 hover:text-indigo-800 underline"
+                className="text-xs underline" style={{ color: '#A5B4FC' }}
               >
                 Clear filters
               </button>
@@ -405,14 +412,14 @@ export function NotebookChat({
         {/* Tab Content */}
         {activeTab === 'chat' ? (
           <>
-            <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+            <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4" style={{ backgroundColor: '#111132' }}>
               {messages.length === 0 && (
                 <div className="flex flex-col items-center justify-center h-full text-center py-16">
-                  <div className="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center mb-4">
-                    <BookOpen size={24} className="text-indigo-500" />
+                  <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4" style={{ background: 'rgba(99,102,241,0.15)' }}>
+                    <BookOpen size={24} className="text-indigo-400" />
                   </div>
-                  <h2 className="font-semibold text-gray-800 mb-2">Ask anything about your notes</h2>
-                  <p className="text-gray-400 text-sm max-w-xs">
+                  <h2 className="font-semibold text-white mb-2">Ask anything about your notes</h2>
+                  <p className="text-sm max-w-xs" style={{ color: '#94A3B8' }}>
                     Upload PDFs and ask questions. NoteAI will answer from your notes with citations.
                   </p>
                   <div className="mt-6 grid grid-cols-1 gap-2 w-full max-w-sm">
@@ -422,7 +429,8 @@ export function NotebookChat({
                       'Explain the main concepts simply',
                     ].map(q => (
                       <button key={q} onClick={() => setInput(q)}
-                        className="text-left text-xs bg-gray-50 hover:bg-indigo-50 border border-gray-200 hover:border-indigo-200 rounded-xl px-4 py-2.5 text-gray-600 hover:text-indigo-700 transition-colors flex items-center justify-between">
+                        className="text-left text-xs rounded-xl px-4 py-2.5 transition-colors flex items-center justify-between"
+                        style={{ backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(99,102,241,0.2)', color: '#94A3B8' }}>
                         {q}
                         <ChevronRight size={12} className="opacity-40" />
                       </button>
@@ -433,16 +441,19 @@ export function NotebookChat({
 
               {messages.map((m, i) => (
                 <div key={m.id} className={'flex ' + (m.role === 'user' ? 'justify-end' : 'justify-start')}>
-                  <div className={'max-w-[85%] ' + (m.role === 'user'
-                    ? 'bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-4 py-2.5'
-                    : 'bg-gray-100 text-gray-900 rounded-2xl rounded-tl-sm px-4 py-3')}>
+                  <div
+                    className="max-w-[85%] px-4 py-3"
+                    style={m.role === 'user'
+                      ? { background: 'linear-gradient(135deg, #4F46E5, #7C3AED)', color: 'white', borderRadius: '16px 4px 16px 16px' }
+                      : { backgroundColor: '#1A1A35', border: '1px solid rgba(99,102,241,0.15)', color: '#F1F5F9', borderRadius: '4px 16px 16px 16px' }}
+                  >
                     <p className="text-sm whitespace-pre-wrap leading-relaxed">
                       {m.content || (streaming && i === messages.length - 1 ? '\u258c' : '')}
                     </p>
                     {m.role === 'assistant' && m.sources && m.sources.length > 0 && (
                       <div className="mt-2 pt-2 border-t border-gray-200 flex flex-wrap gap-1">
                         {m.sources.slice(0, 3).map((s, si) => (
-                          <span key={si} className="text-xs bg-white border border-gray-200 text-gray-500 rounded-full px-2 py-0.5" title={s.excerpt}>
+                          <span key={si} className="text-xs rounded-full px-2 py-0.5" style={{ backgroundColor: 'rgba(99,102,241,0.2)', color: '#A5B4FC', border: '1px solid rgba(99,102,241,0.3)' }} title={s.excerpt}>
                             {s.title.slice(0, 25)}{s.title.length > 25 ? '\u2026' : ''}
                           </span>
                         ))}
@@ -454,7 +465,7 @@ export function NotebookChat({
                           {[1, 2, 3, 4, 5].map(r => (
                             <button key={r} onClick={() => rateMessage(m, r)}
                               disabled={!!m.rated}
-                              className={'transition-colors ' + (m.rated && m.rated >= r ? 'text-yellow-400' : 'text-gray-300 hover:text-yellow-400')}
+                              className={'transition-colors ' + (m.rated && m.rated >= r ? 'text-yellow-400' : 'text-gray-500 hover:text-yellow-400')}
                               title={'Rate ' + r + (r !== 1 ? ' stars' : ' star')}>
                               <Star size={12} />
                             </button>
@@ -481,73 +492,77 @@ export function NotebookChat({
               <div ref={bottomRef} />
             </div>
 
-            <form onSubmit={sendMessage} className="px-4 pb-4 flex-shrink-0">
-              <div className="flex items-center gap-2 bg-gray-100 rounded-2xl px-4 py-2">
+            <form onSubmit={sendMessage} className="px-4 pb-4 flex-shrink-0" style={{ backgroundColor: '#0F0F23', paddingTop: '12px' }}>
+              <div className="flex items-center gap-2 rounded-2xl px-4 py-2" style={{ backgroundColor: '#1A1A35', border: '1px solid rgba(99,102,241,0.25)' }}>
                 <input value={input} onChange={e => setInput(e.target.value)}
                   placeholder={hasActiveFilters ? `Asking with filters: Sem ${semesterFilter || 'any'} • ${subjectFilter || 'any subject'}` : 'Ask a question about your notes...'}
-                  className="flex-1 bg-transparent text-sm text-gray-900 placeholder-gray-400 focus:outline-none"
+                  className="flex-1 bg-transparent text-sm focus:outline-none"
+                  style={{ color: '#F1F5F9' }}
                   disabled={streaming} />
                 <button type="submit" disabled={!input.trim() || streaming}
-                  className="w-8 h-8 bg-indigo-600 rounded-xl flex items-center justify-center hover:bg-indigo-700 disabled:opacity-40 transition-colors">
+                  className="w-8 h-8 rounded-xl flex items-center justify-center disabled:opacity-40 transition-all"
+                  style={{ background: 'linear-gradient(135deg, #6366F1, #8B5CF6)' }}>
                   {streaming ? <Loader2 size={14} className="text-white animate-spin" /> : <Send size={14} className="text-white" />}
                 </button>
               </div>
             </form>
           </>
         ) : activeTab === 'studio' ? (
-          <div className="flex-1 overflow-y-auto px-6 py-4">
+          <div className="flex-1 overflow-y-auto px-6 py-4" style={{ backgroundColor: '#111132' }}>
             <div className="grid grid-cols-2 gap-3 mb-6">
               {studioItems.map(item => (
                 <button key={item.type} onClick={() => generateContent(item.type)}
                   disabled={generating || audioLoading}
-                  className="flex items-center gap-3 p-4 rounded-xl border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 text-left transition-all disabled:opacity-50">
-                  <div className="w-8 h-8 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                  className="flex items-center gap-3 p-4 rounded-xl text-left transition-all disabled:opacity-50"
+                  style={{ backgroundColor: '#1A1A35', border: '1px solid rgba(99,102,241,0.2)' }}>
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(99,102,241,0.2)', color: '#A5B4FC' }}>
                     {item.icon}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-gray-900">{item.label}</p>
-                    <p className="text-xs text-gray-400">{item.desc}</p>
+                    <p className="text-sm font-medium text-white">{item.label}</p>
+                    <p className="text-xs" style={{ color: '#94A3B8' }}>{item.desc}</p>
                   </div>
                 </button>
               ))}
               <button onClick={generateAudio} disabled={audioLoading || generating}
-                className="flex items-center gap-3 p-4 rounded-xl border border-gray-200 hover:border-purple-300 hover:bg-purple-50 text-left transition-all disabled:opacity-50">
-                <div className="w-8 h-8 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                className="flex items-center gap-3 p-4 rounded-xl text-left transition-all disabled:opacity-50"
+                style={{ backgroundColor: '#1A1A35', border: '1px solid rgba(139,92,246,0.2)' }}>
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(139,92,246,0.2)', color: '#C4B5FD' }}>
                   {audioLoading ? <Loader2 size={16} className="animate-spin" /> : <Volume2 size={16} />}
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-gray-900">Audio Overview</p>
-                  <p className="text-xs text-gray-400">2-min podcast summary</p>
+                  <p className="text-sm font-medium text-white">Audio Overview</p>
+                  <p className="text-xs" style={{ color: '#94A3B8' }}>2-min podcast summary</p>
                 </div>
               </button>
             </div>
 
             {(generating || studioContent) && (
-              <div className="bg-gray-50 rounded-2xl p-5 border border-gray-200">
+              <div className="rounded-2xl p-5" style={{ backgroundColor: '#1A1A35', border: '1px solid rgba(99,102,241,0.2)' }}>
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-medium text-gray-900 text-sm capitalize">
+                  <h3 className="font-medium text-white text-sm capitalize">
                     {studioType?.replace('-', ' ')}
                   </h3>
                   {studioContent && (
                     <button onClick={() => { setStudioContent(null); setStudioType(null) }}
-                      className="text-gray-400 hover:text-gray-600 transition-colors">
+                      style={{ color: '#94A3B8' }}>
                       <X size={16} />
                     </button>
                   )}
                 </div>
                 {generating ? (
-                  <div className="flex items-center gap-2 text-gray-400 text-sm py-4">
+                  <div className="flex items-center gap-2 text-sm py-4" style={{ color: '#94A3B8' }}>
                     <Loader2 size={16} className="animate-spin" />
                     Generating...
                   </div>
                 ) : (
                   <>
                     {audioUrl && studioType === 'audio' && (
-                      <div className="mb-4 p-3 bg-purple-50 rounded-xl">
+                      <div className="mb-4 p-3 rounded-xl" style={{ backgroundColor: 'rgba(139,92,246,0.1)' }}>
                         <audio controls className="w-full" src={audioUrl} />
                       </div>
                     )}
-                    <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">{studioContent}</p>
+                    <p className="text-sm whitespace-pre-wrap leading-relaxed" style={{ color: '#E2E8F0' }}>{studioContent}</p>
                   </>
                 )}
               </div>
@@ -555,13 +570,14 @@ export function NotebookChat({
           </div>
         ) : (
           /* Docs Tab */
-          <div className="flex-1 overflow-y-auto px-6 py-4">
+          <div className="flex-1 overflow-y-auto px-6 py-4" style={{ backgroundColor: '#111132' }}>
             <div className="flex items-center justify-between mb-4">
-              <p className="text-sm text-gray-500">{docs.length} document{docs.length !== 1 ? 's' : ''} in this notebook</p>
+              <p className="text-sm" style={{ color: '#94A3B8' }}>{docs.length} document{docs.length !== 1 ? 's' : ''} in this notebook</p>
               <button
                 onClick={fetchDocs}
                 disabled={docsLoading}
-                className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-700 border border-gray-200 rounded-lg px-3 py-1.5 hover:bg-gray-50 transition-colors"
+                className="flex items-center gap-1.5 text-xs rounded-lg px-3 py-1.5 transition-all"
+                style={{ color: '#94A3B8', border: '1px solid rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.05)' }}
               >
                 <RefreshCw size={12} className={docsLoading ? 'animate-spin' : ''} />
                 Refresh
@@ -569,13 +585,14 @@ export function NotebookChat({
             </div>
 
             {docs.length === 0 ? (
-              <div className="text-center py-16 text-gray-400">
+              <div className="text-center py-16" style={{ color: '#94A3B8' }}>
                 <FileText size={40} className="mx-auto mb-3 opacity-30" />
                 <p className="font-medium text-sm">No documents yet</p>
                 <p className="text-xs mt-1">Upload PDFs or DOCX files to index them for RAG</p>
                 <button
                   onClick={() => fileRef.current?.click()}
-                  className="mt-4 text-xs bg-indigo-600 text-white rounded-lg px-4 py-2 hover:bg-indigo-700 transition-colors"
+                  className="mt-4 text-xs text-white rounded-xl px-4 py-2 transition-all"
+                  style={{ background: 'linear-gradient(135deg, #6366F1, #8B5CF6)' }}
                 >
                   Upload first document
                 </button>
@@ -583,31 +600,31 @@ export function NotebookChat({
             ) : (
               <div className="space-y-2">
                 {docs.map(doc => (
-                  <div key={doc._id} className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm flex items-start justify-between gap-3">
+                  <div key={doc._id} className="rounded-xl p-4 flex items-start justify-between gap-3" style={{ backgroundColor: '#1A1A35', border: '1px solid rgba(99,102,241,0.15)' }}>
                     <div className="flex items-start gap-3 min-w-0">
-                      <div className="w-9 h-10 bg-gray-50 rounded-lg flex items-center justify-center flex-shrink-0 border border-gray-100">
-                        <FileText size={16} className="text-gray-400" />
+                      <div className="w-9 h-10 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: 'rgba(99,102,241,0.15)' }}>
+                        <FileText size={16} className="text-indigo-400" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-gray-900 truncate">{doc.title ?? doc.fileName}</p>
+                        <p className="text-sm font-medium text-white truncate">{doc.title ?? doc.fileName}</p>
                         {doc.fileName && doc.title && doc.fileName !== doc.title && (
-                          <p className="text-xs text-gray-400 truncate">{doc.fileName}</p>
+                          <p className="text-xs truncate" style={{ color: '#94A3B8' }}>{doc.fileName}</p>
                         )}
                         <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                           {doc.fileType && (
-                            <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${FILE_TYPE_BADGE[doc.fileType] ?? 'bg-gray-100 text-gray-600'}`}>
+                            <span className="text-xs px-1.5 py-0.5 rounded font-medium" style={{ backgroundColor: 'rgba(99,102,241,0.2)', color: '#A5B4FC' }}>
                               {doc.fileType.toUpperCase()}
                             </span>
                           )}
-                          <span className="flex items-center gap-1 text-xs text-gray-500">
+                          <span className="flex items-center gap-1 text-xs" style={{ color: '#94A3B8' }}>
                             {statusIcon(doc.status)}
                             <span className="capitalize">{doc.status}</span>
                           </span>
                           {(doc.totalChunks ?? 0) > 0 && (
-                            <span className="text-xs text-gray-400">{doc.totalChunks} chunks</span>
+                            <span className="text-xs" style={{ color: '#94A3B8' }}>{doc.totalChunks} chunks</span>
                           )}
                           {doc.createdAt && (
-                            <span className="text-xs text-gray-400">
+                            <span className="text-xs" style={{ color: '#94A3B8' }}>
                               {new Date(doc.createdAt).toLocaleDateString()}
                             </span>
                           )}
@@ -615,10 +632,10 @@ export function NotebookChat({
                         {(doc.subject || doc.semester) && (
                           <div className="flex gap-1.5 mt-1.5">
                             {doc.semester && (
-                              <span className="text-xs bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded-full">Sem {doc.semester}</span>
+                              <span className="text-xs rounded-full px-1.5 py-0.5" style={{ backgroundColor: 'rgba(255,255,255,0.08)', color: '#94A3B8' }}>Sem {doc.semester}</span>
                             )}
                             {doc.subject && (
-                              <span className="text-xs bg-indigo-50 text-indigo-600 px-1.5 py-0.5 rounded-full">{doc.subject}</span>
+                              <span className="text-xs rounded-full px-1.5 py-0.5" style={{ backgroundColor: 'rgba(99,102,241,0.2)', color: '#A5B4FC' }}>{doc.subject}</span>
                             )}
                           </div>
                         )}
@@ -627,7 +644,8 @@ export function NotebookChat({
                     <button
                       onClick={() => deleteDoc(doc._id)}
                       disabled={deletingDocId === doc._id}
-                      className="text-gray-300 hover:text-red-500 transition-colors flex-shrink-0 mt-0.5"
+                      className="transition-colors flex-shrink-0 mt-0.5"
+                      style={{ color: '#94A3B8' }}
                       title="Delete document"
                     >
                       {deletingDocId === doc._id
@@ -644,31 +662,31 @@ export function NotebookChat({
       </div>
 
       {/* Right: Sources panel */}
-      <div className="w-72 flex-shrink-0 flex flex-col border-l border-gray-100 bg-gray-50">
-        <div className="px-4 py-3 border-b border-gray-200 bg-white flex-shrink-0">
-          <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Sources</h2>
+      <div className="w-72 flex-shrink-0 flex flex-col" style={{ borderLeft: '1px solid rgba(99,102,241,0.15)', backgroundColor: '#0D0D1F' }}>
+        <div className="px-4 py-3 flex-shrink-0" style={{ borderBottom: '1px solid rgba(99,102,241,0.15)', backgroundColor: '#0F0F23' }}>
+          <h2 className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#6366F1' }}>Sources</h2>
         </div>
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {notebook.documents.length === 0 ? (
-            <div className="text-center py-8 text-gray-400">
+            <div className="text-center py-8" style={{ color: '#94A3B8' }}>
               <Upload size={24} className="mx-auto mb-2 opacity-30" />
               <p className="text-xs">Upload PDFs to get started</p>
             </div>
           ) : (
             notebook.documents.map((d: Doc) => (
-              <div key={d._id} className="bg-white rounded-xl p-3 border border-gray-200">
-                <p className="text-xs font-medium text-gray-800 truncate">{d.title ?? d.fileName}</p>
+              <div key={d._id} className="rounded-xl p-3" style={{ backgroundColor: '#1A1A35', border: '1px solid rgba(99,102,241,0.15)' }}>
+                <p className="text-xs font-medium text-white truncate">{d.title ?? d.fileName}</p>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className={'text-xs px-1.5 py-0.5 rounded-full ' + (
-                    d.status === 'indexed' ? 'bg-green-100 text-green-700' :
-                    d.status === 'processing' ? 'bg-yellow-100 text-yellow-700' :
-                    'bg-gray-100 text-gray-500'
-                  )}>
+                  <span className="text-xs px-1.5 py-0.5 rounded-full" style={
+                    d.status === 'indexed' ? { backgroundColor: 'rgba(16,185,129,0.2)', color: '#34D399' } :
+                    d.status === 'processing' ? { backgroundColor: 'rgba(245,158,11,0.2)', color: '#FCD34D' } :
+                    { backgroundColor: 'rgba(255,255,255,0.08)', color: '#94A3B8' }
+                  }>
                     {d.status}
                   </span>
                 </div>
                 {selectedSources.some(s => s.documentId === d._id) && (
-                  <div className="mt-2 text-xs text-gray-500 border-t border-gray-100 pt-2 line-clamp-3">
+                  <div className="mt-2 text-xs pt-2 line-clamp-3" style={{ color: '#94A3B8', borderTop: '1px solid rgba(99,102,241,0.15)' }}>
                     {selectedSources.find(s => s.documentId === d._id)?.excerpt}
                   </div>
                 )}
