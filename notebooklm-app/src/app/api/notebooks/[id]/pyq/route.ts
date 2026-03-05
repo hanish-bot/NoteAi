@@ -7,7 +7,6 @@ import { generateEmbedding } from '@/lib/openai'
 import { searchChunksWithQualityFilter } from '@/lib/pinecone'
 import { getKimi } from '@/lib/kimi'
 import OpenAI from 'openai'
-import pdf from 'pdf-parse'
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 
@@ -90,7 +89,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     if (file.type === 'application/pdf') {
       const buffer = Buffer.from(await file.arrayBuffer())
-      const parsed = await pdf(buffer)
+      // Use require to avoid ESM default-export issues with pdf-parse
+      const pdfParse = require('pdf-parse') as (buf: Buffer) => Promise<{ text: string }>
+      const parsed = await pdfParse(buffer)
       rawText = parsed.text
     } else if (file.type.startsWith('image/')) {
       // Use GPT-4o Vision to read question paper image
