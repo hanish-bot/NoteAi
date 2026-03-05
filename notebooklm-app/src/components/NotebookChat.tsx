@@ -1,5 +1,6 @@
 'use client'
 import { useState, useRef, useEffect, useCallback } from 'react'
+import Link from 'next/link'
 import {
   Send, Upload, Star, Volume2, BookOpen, HelpCircle,
   AlignLeft, Brain, Loader2, X, ChevronRight, Trash2,
@@ -352,6 +353,22 @@ export function NotebookChat({
               Upload
             </button>
           </div>
+        </div>
+
+        {/* Feature Toolbar */}
+        <div className="flex items-center gap-2 flex-wrap px-6 py-2 bg-gray-50 border-b border-gray-100 flex-shrink-0">
+          <Link href={`/notebooks/${notebook._id}/ppt`} className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition-colors">
+            📊 Generate PPT
+          </Link>
+          <Link href={`/notebooks/${notebook._id}/mindmap`} className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition-colors">
+            🧠 Mind Map
+          </Link>
+          <Link href={`/notebooks/${notebook._id}/ocr`} className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition-colors">
+            ✍️ Scan Handwriting
+          </Link>
+          <Link href={`/notebooks/${notebook._id}/pyq`} className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition-colors">
+            📝 Solve PYQ
+          </Link>
         </div>
 
         {/* Filter Bar */}
