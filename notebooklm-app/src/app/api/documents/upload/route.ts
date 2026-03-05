@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth'
 import { connectDB } from '@/lib/mongodb'
 import Doc from '@/models/Document'
 import { uploadFileToS3 } from '@/lib/s3'
+import { processDocument } from '@/lib/document-processor'
 
 export async function POST(req: Request) {
   try {
@@ -25,9 +26,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'file and title are required' }, { status: 400 })
     }
 
-    const allowedTypes = ['application/pdf', 'text/plain', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.presentationml.presentation']
+    const allowedTypes = [
+      'application/pdf',
+      'text/plain',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    ]
     if (!allowedTypes.includes(file.type)) {
-      return NextResponse.json({ error: 'Unsupported file type' }, { status: 400 })
+      return NextResponse.json({ error: 'Unsupported file type. Use PDF, DOCX, TXT, or PPTX.' }, { status: 400 })
+    }
+
+    const MAX_SIZE = 10 * 1024 * 1024 // 10 MB
+    if (file.size > MAX_SIZE) {
+      return NextResponse.json({ error: 'File too large. Maximum size is 10 MB.' }, { status: 400 })
     }
 
     const ext = file.name.split('.').pop()?.toLowerCase() || 'bin'
@@ -36,14 +47,19 @@ export async function POST(req: Request) {
     }
     const fileType = fileTypeMap[ext] || 'pdf'
 
-    const userId = (session.user as any).id
+    const userId = session.user.id
     const key = `documents/${userId}/${Date.now()}-${file.name}`
 
-    let storageUrl = `local://${key}` // fallback if S3 not configured
+    // Read file into buffer (needed for text extraction)
+    const buffer = Buffer.from(await file.arrayBuffer())
+
+    // Upload to S3 if configured
+    let storageUrl = `local://${key}`
     if (process.env.AWS_BUCKET && process.env.AWS_ACCESS_KEY_ID !== 'REPLACE_ME') {
       storageUrl = await uploadFileToS3(file, key)
     }
 
+    // Save document record to MongoDB
     await connectDB()
     const doc = await Doc.create({
       title,
@@ -59,15 +75,25 @@ export async function POST(req: Request) {
       status: 'processing',
     })
 
-    // Trigger N8N workflow (non-blocking)
-    const n8nUrl = process.env.N8N_WEBHOOK_URL
-    if (n8nUrl) {
-      fetch(`${n8nUrl}/document-upload`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ documentId: doc._id.toString(), storageUrl, fileName: file.name, fileType }),
-      }).catch(() => {}) // fire-and-forget
-    }
+    // Process document inline (non-blocking — fire and forget)
+    // We don't await so the API returns quickly; status is updated when done
+    processDocument({
+      documentId: doc._id.toString(),
+      buffer,
+      fileType,
+      title,
+      semester,
+      subject: subject ?? undefined,
+      chapter: chapter ?? undefined,
+      notebookId: notebookId ?? undefined,
+    })
+      .then(async ({ chunks }) => {
+        await Doc.findByIdAndUpdate(doc._id, { status: 'indexed', totalChunks: chunks })
+      })
+      .catch(async (err) => {
+        console.error('Document processing error:', err)
+        await Doc.findByIdAndUpdate(doc._id, { status: 'failed' })
+      })
 
     return NextResponse.json({ success: true, documentId: doc._id }, { status: 201 })
   } catch (error) {
