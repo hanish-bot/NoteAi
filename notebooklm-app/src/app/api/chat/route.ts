@@ -4,7 +4,7 @@ import { authOptions } from '@/lib/auth'
 import { connectDB } from '@/lib/mongodb'
 import { generateEmbedding } from '@/lib/openai'
 import { searchChunksWithQualityFilter } from '@/lib/pinecone'
-import { getAnthropic } from '@/lib/anthropic'
+import { getKimi } from '@/lib/kimi'
 import Conversation from '@/models/Conversation'
 import Message from '@/models/Message'
 import Feedback from '@/models/Feedback'
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
     // Resolve or create conversation
     let convo = conversationId
       ? await Conversation.findById(conversationId)
-      : await Conversation.create({ notebookId, userId: (session.user as any).id })
+      : await Conversation.create({ notebookId, userId: session.user.id })
 
     if (!convo) return NextResponse.json({ error: 'Conversation not found' }, { status: 404 })
 
@@ -84,15 +84,6 @@ Answer questions using ONLY the provided notes context below.
     // 9. Save user message first
     await Message.create({ conversationId: convo._id, role: 'user', content: query })
 
-    // 10. Stream Claude response
-    const anthropic = getAnthropic()
-    const stream = anthropic.messages.stream({
-      model: 'claude-sonnet-4-6',
-      max_tokens: 1024,
-      system: systemPrompt,
-      messages,
-    })
-
     const usedChunkIds = chunks.map(c => c.id)
     const sources = chunks.slice(0, 5).map(c => ({
       documentId: c.metadata?.documentId ?? '',
@@ -100,33 +91,54 @@ Answer questions using ONLY the provided notes context below.
       excerpt: (c.metadata?.text as string ?? '').slice(0, 200),
     }))
 
-    // Buffer full response to save to DB
+    // Pre-create the assistant message so we can return its _id in metadata
+    const assistantMsg = await Message.create({
+      conversationId: convo._id,
+      role: 'assistant',
+      content: '',
+      sources,
+      usedChunkIds,
+      userQuery: query,
+    })
+
+    // Buffer full response to update DB
     let fullResponse = ''
+
+    // 10. Stream Kimi response
+    const kimi = getKimi()
+    const kimiMessages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }> = [
+      { role: 'system', content: systemPrompt },
+      ...messages,
+    ]
 
     const readable = new ReadableStream({
       async start(controller) {
         try {
-          // First chunk: send metadata (conversationId + sources)
-          const meta = JSON.stringify({ conversationId: convo._id.toString(), sources }) + '\n'
+          // First chunk: send metadata (conversationId + sources + messageId for rating)
+          const meta = JSON.stringify({
+            conversationId: convo._id.toString(),
+            sources,
+            messageId: assistantMsg._id.toString(),
+          }) + '\n'
           controller.enqueue(new TextEncoder().encode(meta))
 
-          for await (const event of stream) {
-            if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
-              const text = event.delta.text
+          const stream = await kimi.chat.completions.create({
+            model: 'deepseek/deepseek-r1:free',
+            max_tokens: 1024,
+            messages: kimiMessages,
+            stream: true,
+          })
+
+          for await (const chunk of stream) {
+            const text = chunk.choices[0]?.delta?.content || ''
+            if (text) {
               fullResponse += text
               controller.enqueue(new TextEncoder().encode(text))
             }
           }
 
-          // Save assistant message after stream completes
-          await Message.create({
-            conversationId: convo._id,
-            role: 'assistant',
-            content: fullResponse,
-            sources,
-            usedChunkIds,
-            userQuery: query,
-          })
+          // Update assistant message with full content
+          await Message.findByIdAndUpdate(assistantMsg._id, { content: fullResponse })
 
           controller.close()
         } catch (err) {
