@@ -65,12 +65,19 @@ export async function POST(req: Request) {
       : ''
 
     // 7. Build system prompt
-    const systemPrompt = `You are a helpful study assistant for college students. 
+    const systemPrompt = `You are a helpful study assistant for college students.
 Answer questions using ONLY the provided notes context below.
 - Cite the source document by name when referencing information
 - Simplify complex concepts into easy-to-understand language
 - Use bullet points and short paragraphs for readability
-- If the answer is not in the provided context, say "I don't see this in your notes — try uploading relevant notes."${examplesText}`
+- If the answer is not in the provided context, say "I don't see this in your notes — try uploading relevant notes."
+
+LANGUAGE RULE (VERY IMPORTANT):
+- Detect the language of the user's question automatically
+- If the user writes in Hindi (Devanagari), respond in Hindi
+- If the user writes in Hinglish (Hindi words in English script, e.g. "notes explain karo"), respond in Hinglish
+- If the user writes in English, respond in English
+- Never switch language unless the user switches first${examplesText}`
 
     // 8. Build messages array with conversation history
     const messages: Array<{ role: 'user' | 'assistant'; content: string }> = [
