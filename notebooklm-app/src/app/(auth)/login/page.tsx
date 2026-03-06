@@ -24,39 +24,62 @@ export default function LoginPage() {
     }
   }
 
+  const inp = {
+    width: '100%', backgroundColor: '#252545', border: '1px solid rgba(99,102,241,0.3)',
+    borderRadius: 10, padding: '10px 14px', fontSize: 14, color: '#F1F5F9',
+    outline: 'none', boxSizing: 'border-box' as const,
+  }
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Welcome back</h1>
-        <p className="text-gray-500 mb-6 text-sm">Sign in to your NoteAI account</p>
-        {error && <p className="text-red-500 text-sm mb-4 bg-red-50 p-3 rounded-lg">{error}</p>}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-            <input
-              type="email" value={email} onChange={e => setEmail(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              placeholder="you@university.edu" required
-            />
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#0F0F23', padding: 24 }}>
+      <div style={{ width: '100%', maxWidth: 420 }}>
+        {/* Logo */}
+        <div style={{ textAlign: 'center', marginBottom: 32 }}>
+          <div style={{ width: 56, height: 56, borderRadius: 16, background: 'linear-gradient(135deg, #6366F1, #8B5CF6)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: 24 }}>
+            ✨
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-            <input
-              type="password" value={password} onChange={e => setPassword(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              required
-            />
-          </div>
-          <button
-            type="submit" disabled={loading}
-            className="w-full bg-indigo-600 text-white rounded-lg py-2 text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
-          >
-            {loading ? 'Signing in...' : 'Sign in'}
-          </button>
-        </form>
-        <p className="text-center text-sm text-gray-500 mt-4">
-          No account? <Link href="/register" className="text-indigo-600 hover:underline">Sign up</Link>
-        </p>
+          <h1 style={{ color: '#F1F5F9', fontSize: 24, fontWeight: 700, margin: 0 }}>Welcome back</h1>
+          <p style={{ color: '#64748B', fontSize: 14, marginTop: 6 }}>Sign in to your NoteAI account</p>
+        </div>
+
+        {/* Card */}
+        <div style={{ backgroundColor: '#1A1A35', border: '1px solid rgba(99,102,241,0.2)', borderRadius: 20, padding: 28 }}>
+          {error && (
+            <div style={{ backgroundColor: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 10, padding: '10px 14px', marginBottom: 20 }}>
+              <p style={{ color: '#F87171', fontSize: 13, margin: 0 }}>❌ {error}</p>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit}>
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ display: 'block', color: '#94A3B8', fontSize: 13, fontWeight: 500, marginBottom: 6 }}>Email</label>
+              <input type="email" value={email} onChange={e => setEmail(e.target.value)}
+                style={inp} placeholder="you@university.edu" required />
+            </div>
+
+            <div style={{ marginBottom: 24 }}>
+              <label style={{ display: 'block', color: '#94A3B8', fontSize: 13, fontWeight: 500, marginBottom: 6 }}>Password</label>
+              <input type="password" value={password} onChange={e => setPassword(e.target.value)}
+                style={inp} placeholder="••••••••" required />
+            </div>
+
+            <button type="submit" disabled={loading} style={{
+              width: '100%', background: loading ? 'rgba(99,102,241,0.5)' : 'linear-gradient(135deg, #6366F1, #8B5CF6)',
+              color: '#fff', border: 'none', borderRadius: 12, padding: '12px 0',
+              fontSize: 14, fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer',
+              boxShadow: '0 4px 15px rgba(99,102,241,0.3)',
+            }}>
+              {loading ? '⏳ Signing in...' : '🚀 Sign In'}
+            </button>
+          </form>
+
+          <p style={{ textAlign: 'center', color: '#64748B', fontSize: 13, marginTop: 20 }}>
+            No account?{' '}
+            <Link href="/register" style={{ color: '#A5B4FC', textDecoration: 'none', fontWeight: 500 }}>
+              Sign up
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   )

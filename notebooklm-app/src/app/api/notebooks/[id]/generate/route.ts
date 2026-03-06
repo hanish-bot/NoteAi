@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { connectDB } from '@/lib/mongodb'
 import Notebook from '@/models/Notebook'
-import { getAnthropic } from '@/lib/anthropic'
+import { getKimi } from '@/lib/kimi'
 import { searchChunks } from '@/lib/pinecone'
 import { generateEmbedding } from '@/lib/openai'
 
@@ -70,9 +70,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     const context = chunks.map((c: any) => c.metadata?.text ?? '').join('\n\n')
 
-    const anthropic = getAnthropic()
-    const response = await anthropic.messages.create({
-      model: 'claude-sonnet-4-6',
+    const kimi = getKimi()
+    const response = await kimi.chat.completions.create({
+      model: 'deepseek/deepseek-r1:free',
       max_tokens: 2048,
       messages: [{
         role: 'user',
@@ -80,7 +80,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       }],
     })
 
-    const content = response.content[0].type === 'text' ? response.content[0].text : ''
+    const content = response.choices[0]?.message?.content ?? ''
     return NextResponse.json({ content, type, notebookId: id })
   } catch (error) {
     console.error('Generate error:', error)

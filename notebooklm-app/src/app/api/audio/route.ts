@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { connectDB } from '@/lib/mongodb'
 import Notebook from '@/models/Notebook'
-import { getAnthropic } from '@/lib/anthropic'
+import { getKimi } from '@/lib/kimi'
 import { generateEmbedding, getOpenAI } from '@/lib/openai'
 import { searchChunks } from '@/lib/pinecone'
 import { uploadBufferToS3 } from '@/lib/s3'
@@ -32,14 +32,14 @@ export async function POST(req: Request) {
 
     const context = chunks.map((c: any) => c.metadata?.text ?? '').join('\n\n')
 
-    // Step 1: Generate podcast script with Claude
-    const anthropic = getAnthropic()
-    const scriptResponse = await anthropic.messages.create({
-      model: 'claude-sonnet-4-6',
+    // Step 1: Generate podcast script with Kimi
+    const kimi = getKimi()
+    const scriptResponse = await kimi.chat.completions.create({
+      model: 'deepseek/deepseek-r1:free',
       max_tokens: 1500,
       messages: [{
         role: 'user',
-        content: `Write a 2-3 minute engaging podcast-style audio overview of these study notes. 
+        content: `Write a 2-3 minute engaging podcast-style audio overview of these study notes.
 Write it as a single speaker explaining the key concepts conversationally, as if talking to a student who hasn't read the notes yet.
 - Start with a brief intro of what topics will be covered
 - Explain 3-5 key concepts clearly and simply
@@ -51,7 +51,7 @@ ${context}`,
       }],
     })
 
-    const script = scriptResponse.content[0].type === 'text' ? scriptResponse.content[0].text : ''
+    const script = scriptResponse.choices[0]?.message?.content ?? ''
 
     // Step 2: Convert script to audio using OpenAI TTS
     const openai = getOpenAI()

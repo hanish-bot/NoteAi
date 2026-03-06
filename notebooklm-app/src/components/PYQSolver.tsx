@@ -68,25 +68,29 @@ export function PYQSolver({ notebookId }: PYQSolverProps) {
   return (
     <div className="space-y-6">
       {!results && (
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
+        <div className="rounded-2xl p-6" style={{ backgroundColor: '#1A1A35', border: '1px solid rgba(99,102,241,0.2)' }}>
           <div
             onClick={() => fileRef.current?.click()}
-            className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer hover:border-indigo-400 hover:bg-indigo-50 transition-colors mb-4"
+            className="rounded-2xl p-8 text-center cursor-pointer transition-all mb-4"
+            style={{ border: '2px dashed rgba(99,102,241,0.4)', backgroundColor: 'rgba(99,102,241,0.05)' }}
+            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(99,102,241,0.7)'; (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(99,102,241,0.1)' }}
+            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(99,102,241,0.4)'; (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(99,102,241,0.05)' }}
           >
             <div className="text-4xl mb-3">📄</div>
-            <p className="text-gray-600 font-medium">Question paper upload karo</p>
-            <p className="text-gray-400 text-sm mt-1">PDF ya Image (JPG/PNG) — max 10MB</p>
-            {file && <p className="text-indigo-600 text-sm mt-2 font-medium">✓ {file.name}</p>}
+            <p className="font-medium text-white">Question paper upload karo</p>
+            <p className="text-sm mt-1" style={{ color: '#94A3B8' }}>PDF ya Image (JPG/PNG) — max 10MB</p>
+            {file && <p className="text-sm mt-2 font-medium" style={{ color: '#A5B4FC' }}>✓ {file.name}</p>}
             <input ref={fileRef} type="file" accept=".pdf,image/*" onChange={e => setFile(e.target.files?.[0] || null)} className="hidden" />
           </div>
           <button
             onClick={solve}
             disabled={!file || loading}
-            className="w-full py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 disabled:opacity-50"
+            className="w-full py-3 text-white rounded-xl font-semibold disabled:opacity-50 transition-all"
+            style={{ background: 'linear-gradient(135deg, #EC4899, #8B5CF6)', boxShadow: (!file || loading) ? 'none' : '0 0 20px rgba(236,72,153,0.3)' }}
           >
             {loading ? '⏳ Solving questions from your notes...' : '🤖 Auto Solve PYQ'}
           </button>
-          {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+          {error && <p className="text-red-400 text-sm mt-2">{error}</p>}
         </div>
       )}
 
@@ -94,17 +98,25 @@ export function PYQSolver({ notebookId }: PYQSolverProps) {
         <div>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold text-white">
                 ✅ {results.length} questions solved
-                {total > results.length && <span className="text-gray-500 text-sm ml-2">(top {results.length} of {total})</span>}
+                {total > results.length && <span className="text-sm ml-2" style={{ color: '#94A3B8' }}>(top {results.length} of {total})</span>}
               </h2>
-              <p className="text-sm text-gray-500">Answers based on your notebook notes</p>
+              <p className="text-sm" style={{ color: '#94A3B8' }}>Answers based on your notebook notes</p>
             </div>
             <div className="flex gap-2">
-              <button onClick={printAnswerSheet} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm font-medium">
+              <button
+                onClick={printAnswerSheet}
+                className="px-4 py-2 rounded-xl text-sm font-medium transition-all"
+                style={{ backgroundColor: 'rgba(255,255,255,0.08)', color: '#94A3B8', border: '1px solid rgba(255,255,255,0.1)' }}
+              >
                 🖨 Print Answer Sheet
               </button>
-              <button onClick={() => setResults(null)} className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm font-medium">
+              <button
+                onClick={() => setResults(null)}
+                className="px-4 py-2 text-white rounded-xl text-sm font-medium transition-all"
+                style={{ background: 'linear-gradient(135deg, #6366F1, #8B5CF6)' }}
+              >
                 + New PYQ
               </button>
             </div>
@@ -112,27 +124,30 @@ export function PYQSolver({ notebookId }: PYQSolverProps) {
 
           <div className="space-y-3">
             {results.map((qa, i) => (
-              <div key={i} className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+              <div key={i} className="rounded-2xl overflow-hidden" style={{ backgroundColor: '#1A1A35', border: '1px solid rgba(99,102,241,0.15)' }}>
                 <button
                   onClick={() => setOpenIndex(openIndex === i ? null : i)}
-                  className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50"
+                  className="w-full flex items-center justify-between p-4 text-left transition-all"
+                  style={{ color: 'white' }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(99,102,241,0.08)' }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.backgroundColor = '' }}
                 >
-                  <span className="font-medium text-gray-800">
-                    <span className="text-indigo-600 mr-2">Q{i + 1}.</span>
+                  <span className="font-medium">
+                    <span className="mr-2" style={{ color: '#6366F1' }}>Q{i + 1}.</span>
                     {qa.question.length > 100 ? qa.question.slice(0, 100) + '...' : qa.question}
                   </span>
-                  <span className="text-gray-400 ml-2">{openIndex === i ? '▲' : '▼'}</span>
+                  <span className="ml-2" style={{ color: '#94A3B8' }}>{openIndex === i ? '▲' : '▼'}</span>
                 </button>
                 {openIndex === i && (
-                  <div className="border-t border-gray-100 p-4">
-                    <div className="text-sm text-gray-500 mb-2 font-medium">Full Question: {qa.question}</div>
-                    <div className="text-gray-700 whitespace-pre-wrap leading-relaxed text-sm">
+                  <div className="p-4" style={{ borderTop: '1px solid rgba(99,102,241,0.15)' }}>
+                    <div className="text-sm font-medium mb-2" style={{ color: '#94A3B8' }}>Full Question: {qa.question}</div>
+                    <div className="whitespace-pre-wrap leading-relaxed text-sm" style={{ color: '#E2E8F0' }}>
                       {qa.answer}
                     </div>
                     {qa.sources.length > 0 && (
                       <div className="mt-3 flex flex-wrap gap-1">
                         {qa.sources.map((s, j) => (
-                          <span key={j} className="text-xs px-2 py-1 bg-indigo-50 text-indigo-700 rounded-full">📎 {s}</span>
+                          <span key={j} className="text-xs px-2 py-1 rounded-full" style={{ backgroundColor: 'rgba(99,102,241,0.2)', color: '#A5B4FC' }}>📎 {s}</span>
                         ))}
                       </div>
                     )}

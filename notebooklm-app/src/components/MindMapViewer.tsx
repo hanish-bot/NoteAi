@@ -46,7 +46,7 @@ export function MindMapViewer({ markdown, title }: MindMapViewerProps) {
     canvas.width = box.width * 2
     canvas.height = box.height * 2
     const ctx = canvas.getContext('2d')!
-    ctx.fillStyle = '#ffffff'
+    ctx.fillStyle = '#0F0F23'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     const data = new XMLSerializer().serializeToString(svg)
     const img = new Image()
@@ -66,17 +66,18 @@ export function MindMapViewer({ markdown, title }: MindMapViewerProps) {
         <button
           onClick={downloadPNG}
           disabled={!loaded}
-          className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm font-medium disabled:opacity-40"
+          className="flex items-center gap-2 px-4 py-2 text-white rounded-xl text-sm font-medium disabled:opacity-40 transition-all"
+          style={{ background: 'linear-gradient(135deg, #10B981, #059669)', boxShadow: '0 0 15px rgba(16,185,129,0.3)' }}
         >
           ⬇ Download PNG
         </button>
       </div>
-      {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
-      <div className="border-2 border-gray-200 rounded-xl overflow-hidden bg-white relative" style={{ minHeight: '500px' }}>
+      {error && <p className="text-red-400 text-sm mb-2">{error}</p>}
+      <div className="rounded-2xl overflow-hidden relative" style={{ minHeight: '500px', border: '2px solid rgba(99,102,241,0.3)', backgroundColor: '#1A1A35' }}>
         <svg ref={svgRef} className="w-full" style={{ minHeight: '500px' }} />
         {!loaded && !error && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="text-gray-400 text-sm">Rendering mind map...</div>
+            <div className="text-sm" style={{ color: '#94A3B8' }}>Rendering mind map...</div>
           </div>
         )}
       </div>

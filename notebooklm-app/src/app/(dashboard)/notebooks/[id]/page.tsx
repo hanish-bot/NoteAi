@@ -5,12 +5,32 @@ import Notebook from '@/models/Notebook'
 import { notFound } from 'next/navigation'
 import { NotebookChat } from '@/components/NotebookChat'
 
-export default async function NotebookPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function NotebookPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ convId?: string }>
+}) {
   const session = await getServerSession(authOptions)
   const { id } = await params
-  await connectDB()
-  const notebook = await Notebook.findById(id).populate('documents').lean()
-  if (!notebook) notFound()
+  const { convId } = await searchParams
 
-  return <NotebookChat notebook={notebook as any} userId={(session!.user as any).id} />
+  // Guard: "new" is handled by /notebooks/new/page.tsx static route
+  if (id === 'new') notFound()
+
+  await connectDB()
+  const raw = await Notebook.findById(id).populate('documents').lean()
+  if (!raw) notFound()
+
+  // Fully serialize — removes Mongoose ObjectId / Buffer toJSON issues
+  const notebook = JSON.parse(JSON.stringify(raw))
+
+  return (
+    <NotebookChat
+      notebook={notebook as any}
+      userId={(session!.user as any).id}
+      initialConversationId={convId}
+    />
+  )
 }

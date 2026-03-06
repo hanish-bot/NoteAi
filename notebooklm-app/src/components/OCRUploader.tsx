@@ -71,11 +71,20 @@ export function OCRUploader({ notebookId, onTextExtracted }: OCRUploaderProps) {
       {/* Upload zone */}
       <div
         onClick={() => fileRef.current?.click()}
-        className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer hover:border-indigo-400 hover:bg-indigo-50 transition-colors"
+        className="rounded-2xl p-8 text-center cursor-pointer transition-all"
+        style={{ border: '2px dashed rgba(99,102,241,0.4)', backgroundColor: 'rgba(99,102,241,0.05)' }}
+        onMouseEnter={e => {
+          (e.currentTarget as HTMLElement).style.borderColor = 'rgba(99,102,241,0.7)'
+          ;(e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(99,102,241,0.1)'
+        }}
+        onMouseLeave={e => {
+          (e.currentTarget as HTMLElement).style.borderColor = 'rgba(99,102,241,0.4)'
+          ;(e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(99,102,241,0.05)'
+        }}
       >
         <div className="text-4xl mb-3">✍️</div>
-        <p className="text-gray-600 font-medium">Photo click karo ya drag karo</p>
-        <p className="text-gray-400 text-sm mt-1">JPG, PNG, WEBP — max 10MB</p>
+        <p className="font-medium text-white">Photo click karo ya drag karo</p>
+        <p className="text-sm mt-1" style={{ color: '#94A3B8' }}>JPG, PNG, WEBP — max 10MB</p>
         <input ref={fileRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
       </div>
 
@@ -83,12 +92,13 @@ export function OCRUploader({ notebookId, onTextExtracted }: OCRUploaderProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Image preview */}
           <div>
-            <p className="text-sm font-medium text-gray-700 mb-2">Uploaded Image</p>
-            <img src={preview} alt="Handwritten notes" className="w-full rounded-lg border border-gray-200 object-contain max-h-80" />
+            <p className="text-sm font-medium mb-2" style={{ color: '#94A3B8' }}>Uploaded Image</p>
+            <img src={preview} alt="Handwritten notes" className="w-full rounded-xl object-contain max-h-80" style={{ border: '1px solid rgba(99,102,241,0.2)' }} />
             <button
               onClick={extractText}
               disabled={loading}
-              className="w-full mt-3 py-2.5 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 disabled:opacity-50"
+              className="w-full mt-3 py-2.5 text-white rounded-xl font-semibold disabled:opacity-50 transition-all"
+              style={{ background: 'linear-gradient(135deg, #F59E0B, #EF4444)', boxShadow: loading ? 'none' : '0 0 15px rgba(245,158,11,0.3)' }}
             >
               {loading ? '⏳ Extracting text...' : '🔍 Extract Text'}
             </button>
@@ -97,27 +107,29 @@ export function OCRUploader({ notebookId, onTextExtracted }: OCRUploaderProps) {
           {/* Extracted text */}
           {extractedText && (
             <div>
-              <p className="text-sm font-medium text-gray-700 mb-2">Extracted Text</p>
+              <p className="text-sm font-medium mb-2" style={{ color: '#94A3B8' }}>Extracted Text</p>
               <textarea
                 value={extractedText}
                 onChange={e => setExtractedText(e.target.value)}
-                className="w-full h-64 border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                className="w-full h-64 rounded-xl p-3 text-sm focus:outline-none resize-none"
+                style={{ backgroundColor: '#252545', border: '1px solid rgba(99,102,241,0.3)', color: '#E2E8F0' }}
                 placeholder="Extracted text will appear here..."
               />
               <button
                 onClick={saveToNotebook}
                 disabled={saved}
-                className="w-full mt-3 py-2.5 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 disabled:opacity-50"
+                className="w-full mt-3 py-2.5 text-white rounded-xl font-semibold disabled:opacity-50 transition-all"
+                style={{ background: saved ? 'linear-gradient(135deg, #059669, #10B981)' : 'linear-gradient(135deg, #10B981, #059669)', boxShadow: saved ? 'none' : '0 0 15px rgba(16,185,129,0.3)' }}
               >
                 {saved ? '✅ Saved to Notebook!' : '💾 Save to Notebook'}
               </button>
-              {saved && <p className="text-green-600 text-sm mt-1 text-center">Notes add ho gaye — ab chat mein use kar sakte ho!</p>}
+              {saved && <p className="text-sm mt-1 text-center" style={{ color: '#34D399' }}>Notes add ho gaye — ab chat mein use kar sakte ho!</p>}
             </div>
           )}
         </div>
       )}
 
-      {error && <p className="text-red-500 text-sm">{error}</p>}
+      {error && <p className="text-red-400 text-sm">{error}</p>}
     </div>
   )
 }

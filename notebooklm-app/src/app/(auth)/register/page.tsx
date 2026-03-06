@@ -23,53 +23,85 @@ export default function RegisterPage() {
     router.push('/login')
   }
 
+  const inp = {
+    width: '100%', backgroundColor: '#252545', border: '1px solid rgba(99,102,241,0.3)',
+    borderRadius: 10, padding: '10px 14px', fontSize: 14, color: '#F1F5F9',
+    outline: 'none', boxSizing: 'border-box' as const,
+  }
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Create account</h1>
-        <p className="text-gray-500 mb-6 text-sm">Join NoteAI — your AI study companion</p>
-        {error && <p className="text-red-500 text-sm mb-4 bg-red-50 p-3 rounded-lg">{error}</p>}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {[
-            { label: 'Full name', key: 'name', type: 'text', placeholder: 'Your name' },
-            { label: 'Email', key: 'email', type: 'email', placeholder: 'you@university.edu' },
-            { label: 'Password', key: 'password', type: 'password', placeholder: '••••••••' },
-          ].map(f => (
-            <div key={f.key}>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{f.label}</label>
-              <input
-                type={f.type} placeholder={f.placeholder} required
-                value={(form as any)[f.key]}
-                onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-          ))}
-          <div className="flex gap-3">
-            <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
-              <select value={form.role} onChange={e => setForm(p => ({ ...p, role: e.target.value }))}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="student">Student</option>
-                <option value="teacher">Teacher</option>
-              </select>
-            </div>
-            <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Semester (optional)</label>
-              <input type="number" min="1" max="8" placeholder="e.g. 3"
-                value={form.semester} onChange={e => setForm(p => ({ ...p, semester: e.target.value }))}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#0F0F23', padding: 24 }}>
+      <div style={{ width: '100%', maxWidth: 420 }}>
+        {/* Logo */}
+        <div style={{ textAlign: 'center', marginBottom: 32 }}>
+          <div style={{ width: 56, height: 56, borderRadius: 16, background: 'linear-gradient(135deg, #6366F1, #8B5CF6)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: 24 }}>
+            🎓
           </div>
-          <button type="submit" disabled={loading}
-            className="w-full bg-indigo-600 text-white rounded-lg py-2 text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors">
-            {loading ? 'Creating account...' : 'Create account'}
-          </button>
-        </form>
-        <p className="text-center text-sm text-gray-500 mt-4">
-          Already have an account? <Link href="/login" className="text-indigo-600 hover:underline">Sign in</Link>
-        </p>
+          <h1 style={{ color: '#F1F5F9', fontSize: 24, fontWeight: 700, margin: 0 }}>Create Account</h1>
+          <p style={{ color: '#64748B', fontSize: 14, marginTop: 6 }}>Join NoteAI — your AI study companion</p>
+        </div>
+
+        {/* Card */}
+        <div style={{ backgroundColor: '#1A1A35', border: '1px solid rgba(99,102,241,0.2)', borderRadius: 20, padding: 28 }}>
+          {error && (
+            <div style={{ backgroundColor: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 10, padding: '10px 14px', marginBottom: 20 }}>
+              <p style={{ color: '#F87171', fontSize: 13, margin: 0 }}>❌ {error}</p>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {[
+                { label: 'Full Name', key: 'name', type: 'text', placeholder: 'Your name' },
+                { label: 'Email', key: 'email', type: 'email', placeholder: 'you@university.edu' },
+                { label: 'Password', key: 'password', type: 'password', placeholder: '••••••••' },
+              ].map(f => (
+                <div key={f.key}>
+                  <label style={{ display: 'block', color: '#94A3B8', fontSize: 13, fontWeight: 500, marginBottom: 6 }}>{f.label}</label>
+                  <input
+                    type={f.type} placeholder={f.placeholder} required
+                    value={(form as any)[f.key]}
+                    onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))}
+                    style={inp}
+                  />
+                </div>
+              ))}
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div>
+                  <label style={{ display: 'block', color: '#94A3B8', fontSize: 13, fontWeight: 500, marginBottom: 6 }}>Role</label>
+                  <select value={form.role} onChange={e => setForm(p => ({ ...p, role: e.target.value }))}
+                    style={{ ...inp, cursor: 'pointer' }}>
+                    <option value="student">Student</option>
+                    <option value="teacher">Teacher</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', color: '#94A3B8', fontSize: 13, fontWeight: 500, marginBottom: 6 }}>Semester</label>
+                  <input type="number" min="1" max="8" placeholder="1-8"
+                    value={form.semester} onChange={e => setForm(p => ({ ...p, semester: e.target.value }))}
+                    style={inp} />
+                </div>
+              </div>
+
+              <button type="submit" disabled={loading} style={{
+                width: '100%', background: loading ? 'rgba(99,102,241,0.5)' : 'linear-gradient(135deg, #6366F1, #8B5CF6)',
+                color: '#fff', border: 'none', borderRadius: 12, padding: '12px 0',
+                fontSize: 14, fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer',
+                boxShadow: '0 4px 15px rgba(99,102,241,0.3)',
+              }}>
+                {loading ? '⏳ Creating...' : '🎓 Create Account'}
+              </button>
+            </div>
+          </form>
+
+          <p style={{ textAlign: 'center', color: '#64748B', fontSize: 13, marginTop: 20 }}>
+            Already have an account?{' '}
+            <Link href="/login" style={{ color: '#A5B4FC', textDecoration: 'none', fontWeight: 500 }}>
+              Sign in
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   )

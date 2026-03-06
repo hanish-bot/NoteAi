@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation'
 import { signOut } from 'next-auth/react'
 import {
   BookOpen, LogOut, Plus, Home, MessageSquare,
-  Bookmark, BookMarked, ShieldCheck, Sparkles
+  Bookmark, BookMarked, ShieldCheck, Sparkles, Globe
 } from 'lucide-react'
 
 interface Props {
@@ -21,6 +21,7 @@ export function Sidebar({ user }: Props) {
     { href: '/notebooks/new', label: 'New Notebook', icon: <Plus size={16} /> },
     { href: '/conversations', label: 'Conversations', icon: <MessageSquare size={16} /> },
     { href: '/bookmarks', label: 'Saved Answers', icon: <Bookmark size={16} /> },
+    { href: '/explore', label: 'Explore', icon: <Globe size={16} /> },
     ...(isTeacherOrAdmin ? [{ href: '/books', label: 'Reference Books', icon: <BookMarked size={16} /> }] : []),
     ...(isAdmin ? [{ href: '/admin', label: 'Admin', icon: <ShieldCheck size={16} /> }] : []),
   ]

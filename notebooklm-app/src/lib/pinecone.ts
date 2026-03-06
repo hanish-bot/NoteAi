@@ -39,3 +39,13 @@ export async function searchChunksWithQualityFilter(
     .filter(m => m.metadata?.qualityFlag !== 'low')
     .slice(0, 10)
 }
+
+export async function deleteChunksByDocumentId(documentId: string): Promise<void> {
+  const idx = getIndex()
+  try {
+    await idx.deleteMany({ filter: { documentId } })
+  } catch {
+    // Fallback: no-op if deleteMany not supported on this index tier
+    console.warn('Could not delete Pinecone chunks for document', documentId)
+  }
+}

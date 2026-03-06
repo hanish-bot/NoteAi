@@ -35,6 +35,7 @@ interface Notebook {
   semester?: number
   subject?: string
   documents: Doc[]
+  isPublic?: boolean
 }
 
 const FILE_TYPE_BADGE: Record<string, string> = {
@@ -83,6 +84,18 @@ export function NotebookChat({
   const [deletingDocId, setDeletingDocId] = useState<string | null>(null)
   // Bookmarks
   const [bookmarkingMsgId, setBookmarkingMsgId] = useState<string | null>(null)
+  const [isPublic, setIsPublic] = useState<boolean>(notebook.isPublic ?? false)
+  const [publishing, setPublishing] = useState(false)
+
+  async function togglePublish() {
+    setPublishing(true)
+    try {
+      const res = await fetch(`/api/notebooks/${notebook._id}/publish`, { method: 'PATCH' })
+      const data = await res.json()
+      if (res.ok) setIsPublic(data.isPublic)
+    } catch {}
+    setPublishing(false)
+  }
 
   const bottomRef = useRef<HTMLDivElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -354,6 +367,16 @@ export function NotebookChat({
               {uploading ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />}
               Upload
             </button>
+            <button
+              onClick={togglePublish}
+              disabled={publishing}
+              className="flex items-center gap-1.5 text-xs rounded-lg px-3 py-1.5 disabled:opacity-50 transition-all"
+              style={isPublic
+                ? { background: 'linear-gradient(135deg, #10B981, #059669)', color: '#fff', boxShadow: '0 0 10px rgba(16,185,129,0.3)' }
+                : { background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: '#94A3B8' }}
+            >
+              {publishing ? '⏳' : isPublic ? '🌐 Published' : '🔒 Private'}
+            </button>
           </div>
         </div>
 
@@ -365,6 +388,7 @@ export function NotebookChat({
             { href: `/notebooks/${notebook._id}/ocr`, label: '✍️ Handwriting', grad: 'linear-gradient(135deg, #F59E0B, #EF4444)' },
             { href: `/notebooks/${notebook._id}/pyq`, label: '📝 PYQ Solver', grad: 'linear-gradient(135deg, #EC4899, #8B5CF6)' },
             { href: `/notebooks/${notebook._id}/video`, label: '🎬 Video', grad: 'linear-gradient(135deg, #8B5CF6, #6366F1)' },
+            { href: `/notebooks/${notebook._id}/infographic`, label: '🖼 Infographic', grad: 'linear-gradient(135deg, #F59E0B, #F97316)' },
           ].map(({ href, label, grad }) => (
             <Link
               key={href}

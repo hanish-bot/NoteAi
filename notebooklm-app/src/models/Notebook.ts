@@ -8,6 +8,7 @@ export interface INotebookDocument extends Document {
   subject?: string
   documents: mongoose.Types.ObjectId[]
   isShared: boolean
+  isPublic: boolean
 }
 
 const NotebookSchema = new Schema<INotebookDocument>(
@@ -19,10 +20,12 @@ const NotebookSchema = new Schema<INotebookDocument>(
     subject: String,
     documents: [{ type: Schema.Types.ObjectId, ref: 'Doc' }],
     isShared: { type: Boolean, default: false },
+    isPublic: { type: Boolean, default: false },
   },
   { timestamps: true }
 )
 
 NotebookSchema.index({ ownerId: 1 })
+NotebookSchema.index({ isPublic: 1 })
 
 export default mongoose.models.Notebook || mongoose.model<INotebookDocument>('Notebook', NotebookSchema)

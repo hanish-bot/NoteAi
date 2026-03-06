@@ -30,28 +30,29 @@ export default function MindMapPage() {
   }
 
   return (
-    <div className="p-8 max-w-6xl mx-auto">
+    <div className="min-h-screen p-8 max-w-6xl mx-auto" style={{ backgroundColor: '#0F0F23' }}>
       <div className="flex items-center justify-between mb-2">
-        <h1 className="text-2xl font-bold text-gray-900">🧠 Mind Map</h1>
+        <h1 className="text-2xl font-bold text-white">🧠 Mind Map</h1>
         {result && (
-          <button onClick={() => setResult(null)} className="text-sm text-gray-500 hover:text-gray-700">
+          <button onClick={() => setResult(null)} className="text-sm" style={{ color: '#94A3B8' }}>
             ← Regenerate
           </button>
         )}
       </div>
-      <p className="text-gray-500 mb-6">Apke notes ka interactive mind map</p>
+      <p className="mb-6" style={{ color: '#94A3B8' }}>Apke notes ka interactive mind map</p>
 
       {!result && (
-        <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6 max-w-md">
-          <p className="text-gray-600 text-sm mb-4">AI apke poore notebook ke notes se ek hierarchical mind map banayega.</p>
+        <div className="rounded-2xl p-6 mb-6 max-w-md" style={{ backgroundColor: '#1A1A35', border: '1px solid rgba(99,102,241,0.2)' }}>
+          <p className="text-sm mb-4" style={{ color: '#94A3B8' }}>AI apke poore notebook ke notes se ek hierarchical mind map banayega.</p>
           <button
             onClick={generate}
             disabled={loading}
-            className="w-full py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 disabled:opacity-50"
+            className="w-full py-3 rounded-xl font-semibold text-white disabled:opacity-50 transition-all"
+            style={{ background: 'linear-gradient(135deg, #10B981, #059669)', boxShadow: loading ? 'none' : '0 0 20px rgba(16,185,129,0.3)' }}
           >
             {loading ? '⏳ Generating...' : '✨ Generate Mind Map'}
           </button>
-          {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+          {error && <p className="text-red-400 text-sm mt-2">{error}</p>}
         </div>
       )}
 

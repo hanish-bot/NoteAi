@@ -39,3 +39,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel
+
+# claude code
+.claude/
+
+# windows turbopack artifact
+nul
+
+# docs/plans
+docs/plans/
