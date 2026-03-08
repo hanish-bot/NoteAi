@@ -17,10 +17,35 @@ export async function connectDB(): Promise<typeof mongoose> {
   if (!MONGODB_URI) {
     throw new Error('Please define the MONGODB_URI environment variable')
   }
-  if (cached.conn) return cached.conn
-  if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI, { bufferCommands: false })
+
+  // If we have a live connection, reuse it
+  if (cached.conn) {
+    const state = cached.conn.connection.readyState
+    if (state === 1) return cached.conn   // 1 = connected
+    // Connection dropped — clear cache and reconnect
+    cached.conn = null
+    cached.promise = null
   }
-  cached.conn = await cached.promise
+
+  if (!cached.promise) {
+    cached.promise = mongoose.connect(MONGODB_URI, {
+      bufferCommands: false,
+      serverSelectionTimeoutMS: 15000,
+      socketTimeoutMS: 45000,
+      connectTimeoutMS: 15000,
+      maxPoolSize: 10,
+      minPoolSize: 1,
+      heartbeatFrequencyMS: 10000,
+      retryWrites: true,
+      retryReads: true,
+    })
+  }
+  try {
+    cached.conn = await cached.promise
+  } catch (err) {
+    cached.promise = null  // reset so next call retries
+    cached.conn = null
+    throw err
+  }
   return cached.conn
 }

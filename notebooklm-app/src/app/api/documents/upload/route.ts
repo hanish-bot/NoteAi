@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { connectDB } from '@/lib/mongodb'
 import Doc from '@/models/Document'
+import Notebook from '@/models/Notebook'
 import { uploadFileToS3 } from '@/lib/s3'
 import { processDocument } from '@/lib/document-processor'
 
@@ -74,6 +75,11 @@ export async function POST(req: Request) {
       tags,
       status: 'processing',
     })
+
+    // Link doc to notebook's documents array
+    if (notebookId) {
+      await Notebook.findByIdAndUpdate(notebookId, { $addToSet: { documents: doc._id } })
+    }
 
     // Process document inline (non-blocking — fire and forget)
     // We don't await so the API returns quickly; status is updated when done

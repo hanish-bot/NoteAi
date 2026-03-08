@@ -13,7 +13,7 @@ const MessageSchema = new Schema<IMessageDocument>(
   {
     conversationId: { type: Schema.Types.ObjectId, ref: 'Conversation', required: true },
     role: { type: String, enum: ['user', 'assistant'], required: true },
-    content: { type: String, required: true },
+    content: { type: String, default: '' },
     sources: [{
       documentId: String,
       title: String,

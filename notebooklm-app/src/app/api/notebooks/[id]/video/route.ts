@@ -43,7 +43,7 @@ Return ONLY valid JSON (no markdown, no explanation):
 
     const kimi = getKimi()
     const completion = await kimi.chat.completions.create({
-      model: 'deepseek/deepseek-r1:free',
+      model: 'arcee-ai/trinity-large-preview:free',
       messages: [{ role: 'user', content: prompt }],
       max_tokens: 3000,
     })

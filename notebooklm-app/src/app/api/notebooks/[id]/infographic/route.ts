@@ -54,11 +54,28 @@ Rules:
 - Icons should be relevant emojis`
 
     const kimi = getKimi()
-    const completion = await kimi.chat.completions.create({
-      model: 'deepseek/deepseek-r1:free',
-      messages: [{ role: 'user', content: prompt }],
-      max_tokens: 2000,
-    })
+    const MODELS = [
+      'arcee-ai/trinity-large-preview:free',
+      'meta-llama/llama-3.3-70b-instruct:free',
+      'google/gemma-3-12b-it:free',
+      'liquid/lfm-2.5-1.2b-instruct:free',
+      'google/gemma-3-4b-it:free',
+    ]
+    let completion: any = null
+    for (const model of MODELS) {
+      try {
+        completion = await kimi.chat.completions.create({
+          model,
+          messages: [{ role: 'user', content: prompt }],
+          max_tokens: 2000,
+        })
+        break
+      } catch (err: any) {
+        if (err?.status === 429 || err?.status === 404) { console.warn(`Infographic: model ${model} unavailable, trying next...`); continue }
+        throw err
+      }
+    }
+    if (!completion) throw new Error('All models unavailable')
 
     const raw = completion.choices[0]?.message?.content || ''
     const jsonMatch = raw.match(/\{[\s\S]*\}/)

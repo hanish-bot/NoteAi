@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     // Step 1: Generate podcast script with Kimi
     const kimi = getKimi()
     const scriptResponse = await kimi.chat.completions.create({
-      model: 'deepseek/deepseek-r1:free',
+      model: 'arcee-ai/trinity-large-preview:free',
       max_tokens: 1500,
       messages: [{
         role: 'user',

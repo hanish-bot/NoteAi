@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
 interface Section {
   heading: string
@@ -63,7 +63,9 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 
 export default function InfographicViewer({ data }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [height, setHeight] = useState(1400)
+  // NOTE: We do NOT use React state for canvas height.
+  // Using state causes a re-render which resets canvas.height and wipes the drawing.
+  // Instead, we control canvas dimensions exclusively via the ref.
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -75,9 +77,9 @@ export default function InfographicViewer({ data }: Props) {
     let estimatedH = 180 // header area
     estimatedH += 90     // stats bar
 
-    for (const section of data.sections) {
+    for (const section of data.sections || []) {
       let sectionH = 48 // heading row
-      for (const point of section.points) {
+      for (const point of section.points || []) {
         ctx.font = '14px system-ui, sans-serif'
         const lines = wrapText(ctx, point, W - SECTION_PAD * 2 - 40)
         sectionH += lines.length * 20 + 8
@@ -88,7 +90,8 @@ export default function InfographicViewer({ data }: Props) {
     estimatedH += 80 // footer
 
     const totalH = Math.max(estimatedH, 900)
-    setHeight(totalH)
+    // Set dimensions directly — NO state update, so no re-render wipes the canvas
+    canvas.width = W
     canvas.height = totalH
 
     // ── Background ────────────────────────────────────────────────────────────
@@ -280,12 +283,10 @@ export default function InfographicViewer({ data }: Props) {
         <span className="text-xs" style={{ color: '#64748B' }}>{W}px wide • HD quality</span>
       </div>
 
-      {/* Canvas */}
+      {/* Canvas — width/height set via ref in useEffect to prevent re-render wipe */}
       <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid rgba(99,102,241,0.2)', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
         <canvas
           ref={canvasRef}
-          width={W}
-          height={height}
           style={{ display: 'block', maxWidth: '100%' }}
         />
       </div>

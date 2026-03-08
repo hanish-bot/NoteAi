@@ -31,11 +31,24 @@ ${notesText}
 Return ONLY the markdown outline, no explanation:`
 
     const kimi = getKimi()
-    const completion = await kimi.chat.completions.create({
-      model: 'deepseek/deepseek-r1:free',
-      messages: [{ role: 'user', content: prompt }],
-      max_tokens: 1500,
-    })
+    const MODELS = [
+      'arcee-ai/trinity-large-preview:free',
+      'meta-llama/llama-3.3-70b-instruct:free',
+      'google/gemma-3-12b-it:free',
+      'liquid/lfm-2.5-1.2b-instruct:free',
+      'google/gemma-3-4b-it:free',
+    ]
+    let completion: any = null
+    for (const model of MODELS) {
+      try {
+        completion = await kimi.chat.completions.create({ model, messages: [{ role: 'user', content: prompt }], max_tokens: 1500 })
+        break
+      } catch (err: any) {
+        if (err?.status === 429 || err?.status === 404) { console.warn(`Mindmap: ${model} unavailable`); continue }
+        throw err
+      }
+    }
+    if (!completion) throw new Error('All models unavailable')
 
     const markdown = completion.choices[0]?.message?.content?.trim() || ''
 

@@ -73,8 +73,17 @@ export function MindMapViewer({ markdown, title }: MindMapViewerProps) {
         </button>
       </div>
       {error && <p className="text-red-400 text-sm mb-2">{error}</p>}
+      <style>{`
+        .markmap-node text { fill: #F1F5F9 !important; color: #F1F5F9 !important; }
+        .markmap-node circle { stroke: #6366F1 !important; fill: #1A1A35 !important; }
+        .markmap-link { stroke: rgba(99,102,241,0.5) !important; }
+        .markmap-foreign { color: #F1F5F9 !important; }
+        .markmap-foreign div { color: #F1F5F9 !important; background: transparent !important; }
+        g.markmap-node > text { fill: #E2E8F0 !important; }
+        g.markmap-node > line { stroke: rgba(99,102,241,0.4) !important; }
+      `}</style>
       <div className="rounded-2xl overflow-hidden relative" style={{ minHeight: '500px', border: '2px solid rgba(99,102,241,0.3)', backgroundColor: '#1A1A35' }}>
-        <svg ref={svgRef} className="w-full" style={{ minHeight: '500px' }} />
+        <svg ref={svgRef} className="w-full" style={{ minHeight: '500px', background: '#1A1A35' }} />
         {!loaded && !error && (
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="text-sm" style={{ color: '#94A3B8' }}>Rendering mind map...</div>

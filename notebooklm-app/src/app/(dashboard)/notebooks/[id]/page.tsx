@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { connectDB } from '@/lib/mongodb'
 import Notebook from '@/models/Notebook'
+import '@/models/Document' // register Doc model for populate
 import { notFound } from 'next/navigation'
 import { NotebookChat } from '@/components/NotebookChat'
 

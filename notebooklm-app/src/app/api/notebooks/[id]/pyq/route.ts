@@ -10,21 +10,27 @@ import OpenAI from 'openai'
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 
-async function extractQuestionsFromText(text: string): Promise<string[]> {
+const FALLBACK_MODELS = ['arcee-ai/trinity-large-preview:free','meta-llama/llama-3.3-70b-instruct:free','google/gemma-3-12b-it:free','liquid/lfm-2.5-1.2b-instruct:free','google/gemma-3-4b-it:free']
+
+async function createCompletion(messages: any[], maxTokens: number) {
   const kimi = getKimi()
-  const res = await kimi.chat.completions.create({
-    model: 'deepseek/deepseek-r1:free',
-    max_tokens: 2000,
-    messages: [{
-      role: 'user',
-      content: `Extract all exam questions from the following text.
+  for (const model of FALLBACK_MODELS) {
+    try { return await kimi.chat.completions.create({ model, max_tokens: maxTokens, messages }) }
+    catch (err: any) { if (err?.status === 429 || err?.status === 404) { console.warn(`PYQ: ${model} unavailable`); continue }; throw err }
+  }
+  throw new Error('All models unavailable')
+}
+
+async function extractQuestionsFromText(text: string): Promise<string[]> {
+  const res = await createCompletion([{
+    role: 'user',
+    content: `Extract all exam questions from the following text.
 Return ONLY a JSON array of question strings. No numbering, just the question text.
 Text:
 ${text.slice(0, 6000)}
 
 Return format: ["question 1", "question 2", ...]`
-    }]
-  })
+  }], 2000)
   const raw = res.choices[0]?.message?.content || '[]'
   const match = raw.match(/\[[\s\S]*\]/)
   if (!match) return []
@@ -40,11 +46,7 @@ async function solveQuestion(question: string, docIds: string[]): Promise<{ answ
   const context = chunks.map(c => `[${c.metadata?.title ?? 'Note'}]: ${c.metadata?.text ?? ''}`).join('\n\n')
   const sources = [...new Set(chunks.map(c => c.metadata?.title as string).filter(Boolean))]
 
-  const kimi = getKimi()
-  const res = await kimi.chat.completions.create({
-    model: 'deepseek/deepseek-r1:free',
-    max_tokens: 800,
-    messages: [
+  const res = await createCompletion([
       {
         role: 'system',
         content: `You are an exam answer writer. Answer the question using ONLY the provided notes context.
@@ -59,8 +61,7 @@ If answer not in context, write: "Notes mein yeh topic nahi mila. Please relevan
         role: 'user',
         content: `Notes Context:\n${context || 'No relevant notes found.'}\n\nQuestion: ${question}`
       }
-    ]
-  })
+  ], 800)
 
   return {
     answer: res.choices[0]?.message?.content?.trim() || 'Answer generation failed',

@@ -1,4 +1,5 @@
 import { getServerSession } from 'next-auth'
+import { redirect } from 'next/navigation'
 import { authOptions } from '@/lib/auth'
 import { connectDB } from '@/lib/mongodb'
 import Notebook from '@/models/Notebook'
@@ -6,12 +7,19 @@ import { NotebookGrid } from '@/components/NotebookGrid'
 
 export default async function HomePage() {
   const session = await getServerSession(authOptions)
-  await connectDB()
-  const raw = await Notebook.find({ ownerId: (session!.user as any).id })
-    .sort({ updatedAt: -1 })
-    .lean()
-  // Fully serialize — removes Mongoose ObjectId / Buffer toJSON issues
-  const notebooks = JSON.parse(JSON.stringify(raw))
+  if (!session?.user) redirect('/login')
+
+  let notebooks: any[] = []
+  try {
+    await connectDB()
+    const raw = await Notebook.find({ ownerId: (session.user as any).id })
+      .sort({ updatedAt: -1 })
+      .lean()
+    notebooks = JSON.parse(JSON.stringify(raw))
+  } catch (err) {
+    console.error('[HomePage] DB error:', err)
+    // Show empty state instead of crashing
+  }
 
   return (
     <div className="p-8" style={{ backgroundColor: '#0F0F23', minHeight: '100vh' }}>

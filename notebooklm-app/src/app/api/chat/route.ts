@@ -111,12 +111,43 @@ LANGUAGE RULE (VERY IMPORTANT):
     // Buffer full response to update DB
     let fullResponse = ''
 
-    // 10. Stream Kimi response
+    // 10. Stream response with model fallback
     const kimi = getKimi()
     const kimiMessages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }> = [
       { role: 'system', content: systemPrompt },
       ...messages,
     ]
+
+    // Free models in priority order — first available wins
+    const MODELS = [
+      'arcee-ai/trinity-large-preview:free',
+      'liquid/lfm-2.5-1.2b-instruct:free',
+      'google/gemma-3-4b-it:free',
+      'meta-llama/llama-3.3-70b-instruct:free',
+      'google/gemma-3-12b-it:free',
+    ]
+
+    // Try models until one succeeds
+    async function tryStream() {
+      for (const model of MODELS) {
+        try {
+          const stream = await kimi.chat.completions.create({
+            model,
+            max_tokens: 1024,
+            messages: kimiMessages,
+            stream: true,
+          })
+          return stream
+        } catch (err: any) {
+          if (err?.status === 429 || err?.status === 404 || err?.code === 429) {
+            console.warn(`Model ${model} unavailable (${err?.status}), trying next...`)
+            continue
+          }
+          throw err
+        }
+      }
+      throw new Error('All models rate-limited. Please try again in a moment.')
+    }
 
     const readable = new ReadableStream({
       async start(controller) {
@@ -129,12 +160,7 @@ LANGUAGE RULE (VERY IMPORTANT):
           }) + '\n'
           controller.enqueue(new TextEncoder().encode(meta))
 
-          const stream = await kimi.chat.completions.create({
-            model: 'deepseek/deepseek-r1:free',
-            max_tokens: 1024,
-            messages: kimiMessages,
-            stream: true,
-          })
+          const stream = await tryStream()
 
           for await (const chunk of stream) {
             const text = chunk.choices[0]?.delta?.content || ''
@@ -161,8 +187,8 @@ LANGUAGE RULE (VERY IMPORTANT):
         'X-Conversation-Id': convo._id.toString(),
       },
     })
-  } catch (error) {
-    console.error('Chat error:', error)
-    return NextResponse.json({ error: 'Chat failed' }, { status: 500 })
+  } catch (error: any) {
+    console.error('Chat error:', error?.message, error?.stack?.split('\n')[1])
+    return NextResponse.json({ error: 'Chat failed', detail: error?.message }, { status: 500 })
   }
 }

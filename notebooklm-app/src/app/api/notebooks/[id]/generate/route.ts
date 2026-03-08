@@ -72,7 +72,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     const kimi = getKimi()
     const response = await kimi.chat.completions.create({
-      model: 'deepseek/deepseek-r1:free',
+      model: 'arcee-ai/trinity-large-preview:free',
       max_tokens: 2048,
       messages: [{
         role: 'user',
